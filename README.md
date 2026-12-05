@@ -39,4 +39,4 @@ The game makes every note when a level starts and destroys each one once it's ju
 
 The level is told it can't end and that it doesn't count (`phigrospp.counts`), so it isn't recorded and the game never reaches the result screen, where it saves a play. Challenge mode and replays play as usual.
 
-It needs a Phigros++ newer than 0.3.0-beta.3, for `phigrospp.replay.button`, `marks` and `takeover`. On iOS it needs JIT, its hooks aren't written into the IPA.
+It needs Phigros++ 1.2.3 or newer, which takes the tab of its settings in an options table. On iOS it needs JIT, its hooks aren't written into the IPA.

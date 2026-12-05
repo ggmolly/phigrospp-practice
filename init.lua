@@ -7,10 +7,10 @@ local Input, Screen = UE.Input, UE.Screen
 local kit = phigrospp.ui
 
 local TAB = "Practice"
-local enabled = setting("Practice mode", false, TAB)
-local speed = setting("Practice speed", 1.0, { 0.25, 2, step = 0.05, unit = "×" }, TAB)
-local loop = setting("Loop the section", true, TAB)
-local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s" }, TAB)
+local enabled = setting("Practice mode", false, { tab = TAB })
+local speed = setting("Practice speed", 1.0, { 0.25, 2, step = 0.05, unit = "×", tab = TAB })
+local loop = setting("Loop the section", true, { tab = TAB })
+local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s", tab = TAB })
 
 local PREVIEW = 4 -- seconds of chart shown from a dragged end
 local SHORTEST = 1 -- seconds a section lasts at least
