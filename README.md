@@ -1,5 +1,7 @@
 # Practice
 
+[![License](https://img.shields.io/github/license/ggmolly/phigrospp-practice)](LICENSE)
+
 A mod for [Phigros++](https://github.com/ggmolly/PhigrosPlusPlus) that adds a Practice switch next to the song list's Mirror one. With it on, a song opens paused on a timeline: drag the two ends of the section to practise, pick a speed from 0.25× to 2× and whether the section loops, then resume. The section plays from its start, right where it was trimmed, with the score and the counts back at zero. The golden mark under the timeline is where resuming plays from: drag it anywhere in the section, and a section paused midway goes on from there. Tapping a time types it, in seconds. The song never ends, so nothing of it is saved: no record, no replay, nothing sent to phigros.tools. A button in the replay player starts the same practice on the mistakes of the replay being watched.
 
 ![The ends of a section dragged on the timeline, the speed set, then the section played](preview.gif)
