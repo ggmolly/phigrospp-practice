@@ -20,8 +20,9 @@ Open the **Mods** tab of the game's settings and pick Practice in the catalog, o
 | Practice speed | From 0.25× to 2×, the music's pitch follows it |
 | Loop the section | Off, the song pauses at the section's end |
 | Lead-in | Seconds of music played before the section starts, none by default |
+| Challenge timing | Off by default. On, hits are judged as strictly as in challenge mode, a perfect within about 40 ms instead of 80 |
 
-The speed and the loop are also on the timeline, which shows whenever the song is paused. Dragging an end of the section shows the chart there.
+The speed, the challenge timing (the swords) and the loop are also on the timeline, which shows whenever the song is paused. Dragging an end of the section shows the chart there.
 
 ![The timeline with a section from 0:34.7 to 0:59.1, the speed at 0.95× and the loop switch](timeline.jpg)
 

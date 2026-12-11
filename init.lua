@@ -11,6 +11,7 @@ local enabled = setting("Practice mode", false, { tab = TAB })
 local speed = setting("Practice speed", 1.0, { 0.25, 2, step = 0.05, unit = "×", tab = TAB })
 local loop = setting("Loop the section", true, { tab = TAB })
 local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s", tab = TAB })
+local strict = setting("Challenge timing", false, { tab = TAB })
 
 local PREVIEW = 4 -- seconds of chart shown from a dragged end
 local SHORTEST = 1 -- seconds a section lasts at least
@@ -20,6 +21,11 @@ local PLAYHEAD = { 1, 0.82, 0.3, 1 }
 local REPEAT = [[<path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" />
   <path d="M21 13v1a4 4 0 0 1-4 4H3" />]]
 local TARGET = [[<circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />]]
+local SWORDS = [[<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /><line x1="13" x2="19" y1="19" y2="13" />
+  <line x1="16" x2="20" y1="16" y2="20" /><line x1="19" x2="21" y1="21" y2="19" />
+  <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" /><line x1="5" x2="9" y1="14" y2="18" />
+  <line x1="7" x2="4" y1="17" y2="20" /><line x1="3" x2="5" y1="19" y2="21" />]] -- lucide's swords
+local CHALLENGE = { 0.04, 0.09, 0.14 } -- challenge mode's perfect, good and bad windows in seconds
 local GOOD, WRONG = { 0.63, 0.88, 1, 1 }, { 1, 0.36, 0.36, 1 } -- a replay's goods, its bads and misses
 
 local sections = {} -- the section picked for each chart since the game started, by song id and difficulty
@@ -27,6 +33,7 @@ local mistakes = {} -- the marks of the replay each chart was last practised fro
 local once -- practising from a replay until back on the song list, whatever the switch says
 local run, key -- the practice level (its components, chart, section and clock) and its chart's key in sections
 local editor -- its timeline, rebuilt with each level
+local deltas, slot = {}, 0 -- the last 10 frame times, for challenge timing
 
 local function resetScore()
   local s = run.score
@@ -72,7 +79,7 @@ local function bar(e, x, y, width)
   return { x = x, y = y, width = width }
 end
 
--- the section's ends on a timeline of the song, under it the speed and the loop switch
+-- the section's ends on a timeline of the song, under it the speed, the challenge timing and the loop switches
 local function build()
   local u, width = Screen.height / 1080, Screen.width
   local e = { go = kit.overlay("practice", 32765), u = u, font = run.score.score.font, knobs = {}, reach = 60 * u }
@@ -103,8 +110,14 @@ local function build()
     function(f) speed(math.floor((low + f * (high - low)) / step + 0.5) * step) end,
     function() return ("%.2f×"):format(speed()) end, 4) -- MiddleCenter
   local size = 64 * u
-  e.loop = kit.rect(parent, "practice-loop", { song.x + song.width - size, 90 * u }, { size, size }, { 1, 1, 1, 1 })
-  e.loop.sprite = kit.icon(REPEAT)
+  e.size, e.switches = size, {}
+  local function switch(name, icon, value, x)
+    local image = kit.rect(parent, name, { x, 90 * u }, { size, size }, { 1, 1, 1, 1 })
+    image.sprite = kit.icon(icon)
+    e.switches[#e.switches + 1] = { image = image, value = value }
+  end
+  switch("practice-strict", SWORDS, strict, song.x + song.width - size * 2.5)
+  switch("practice-loop", REPEAT, loop, song.x + song.width - size)
   return e
 end
 
@@ -121,7 +134,7 @@ local function draw(e)
   local a, b = e.knobs[1], e.knobs[2]
   e.fill.transform.anchoredPosition = { a.bar.x + a.bar.width * a.at, a.bar.y }
   e.fill.transform.sizeDelta = { a.bar.width * (b.at - a.at), 8 * e.u }
-  e.loop.color = { 1, 1, 1, loop() and 1 or 0.3 }
+  for _, s in ipairs(e.switches) do s.image.color = { 1, 1, 1, s.value() and 1 or 0.3 } end
 end
 
 -- whether a point is on a knob's text, which starts, is centred or ends at the knob as its TextAnchor says
@@ -147,8 +160,10 @@ local function touch(e, t)
     return
   end
   if phase ~= 0 or e.finger then return end -- Began
-  local at = e.loop.transform.anchoredPosition
-  if math.abs(x - at.x - 32 * e.u) < e.reach and math.abs(y - at.y) < e.reach then return loop(not loop()) end
+  for _, s in ipairs(e.switches) do
+    local at = s.image.transform.anchoredPosition
+    if math.abs(x - at.x - e.size / 2) < e.reach and math.abs(y - at.y) < e.reach then return s.value(not s.value()) end
+  end
   local nearest = e.reach
   for _, k in ipairs(e.knobs) do
     local away, up = math.abs(x - k.bar.x - k.bar.width * k.at), (y - k.bar.y) * (k.side == 0 and 1 or k.side)
@@ -205,6 +220,19 @@ on("song", function(chart)
 end)
 
 on("leave", function() run = nil end)
+
+-- challenge timing sets the windows as the game does in challenge mode: each one plus half the average of the last 10
+-- frame times. JudgeControl judges after ProgressControl.Update wrote the windows of the play (Hard Rock's too)
+hook(CS.JudgeControl, "Update", { before = function()
+  if not (run and strict()) then return end
+  slot = slot % 10 + 1
+  deltas[slot] = UE.Time.deltaTime
+  local sum = 0
+  for _, d in ipairs(deltas) do sum = sum + d end
+  local half, judge = sum / #deltas / 2, CS.JudgeControl
+  judge.PerfectTimeRange, judge.GoodTimeRange, judge.BadTimeRange = CHALLENGE[1] + half, CHALLENGE[2] + half,
+    CHALLENGE[3] + half
+end })
 
 -- a section paused goes on from there, one that ended or wasn't started from its start
 on("pause", function()
