@@ -1,4 +1,4 @@
--- practice: a switch next to the song list's Mirror one. on, a level never ends and nothing of it is kept: it opens
+-- practice: a switch next to a song screen's Mirror one. on, a level never ends and nothing of it is kept: it opens
 -- paused on a timeline to pick a section, where to play it from, a speed and whether it loops, and resuming plays the
 -- section from there. a button in the replay player practises the mistakes nearest to where the replay is
 
@@ -184,9 +184,8 @@ local function typing(e)
   e.typed = nil
 end
 
--- the switch, by the song list's Mirror one
-on("scene", function(name)
-  if name ~= "SongSelector" then return end
+-- the switch, by a song screen's Mirror one
+on("songs", function()
   once = nil
   phigrospp.ui.switch("Practice", enabled, function() enabled(not enabled()) end)
 end)
