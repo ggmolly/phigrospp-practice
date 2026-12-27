@@ -7,11 +7,16 @@ local Input, Screen = UE.Input, UE.Screen
 local kit = phigrospp.ui
 
 local TAB = "Practice"
-local enabled = setting("Practice mode", false, { tab = TAB })
-local speed = setting("Practice speed", 1.0, { 0.25, 2, step = 0.05, unit = "×", tab = TAB })
-local loop = setting("Loop the section", true, { tab = TAB })
-local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s", tab = TAB })
-local strict = setting("Challenge timing", false, { tab = TAB })
+local SONG, SECTION = "During a song", "The section"
+category(SONG, "play", { tab = TAB })
+category(SECTION, "rewind", { tab = TAB })
+local enabled = setting("Practice mode", false, { tab = TAB, category = SONG, hint = "The song list's Practice switch" })
+local strict = setting("Challenge timing", false, { tab = TAB, category = SONG,
+  hint = "Judges hits as strictly as challenge mode" })
+local speed = setting("Practice speed", 1.0, { 0.25, 2, step = 0.05, unit = "×", tab = TAB, category = SECTION })
+local loop = setting("Loop the section", true, { tab = TAB, category = SECTION, hint = "Off, the song pauses at its end" })
+local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s", tab = TAB, category = SECTION,
+  hint = "*Music played before the section starts" })
 
 local PREVIEW = 4 -- seconds of chart shown from a dragged end
 local SHORTEST = 1 -- seconds a section lasts at least

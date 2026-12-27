@@ -17,10 +17,10 @@ Open the **Mods** tab of the game's settings and pick Practice in the catalog, o
 | Setting | |
 |---|---|
 | Practice mode | The same switch as the one on the song list |
+| Challenge timing | Off by default. On, hits are judged as strictly as in challenge mode, a perfect within about 40 ms instead of 80 |
 | Practice speed | From 0.25× to 2×, the music's pitch follows it |
 | Loop the section | Off, the song pauses at the section's end |
 | Lead-in | Seconds of music played before the section starts, none by default |
-| Challenge timing | Off by default. On, hits are judged as strictly as in challenge mode, a perfect within about 40 ms instead of 80 |
 
 The speed, the challenge timing (the swords) and the loop are also on the timeline, which shows whenever the song is paused. Dragging an end of the section shows the chart there.
 
@@ -42,4 +42,4 @@ The game makes every note when a level starts and destroys each one once it's ju
 
 The level is told it can't end and that it doesn't count (`phigrospp.counts`), so it isn't recorded and the game never reaches the result screen, where it saves a play. Challenge mode and replays play as usual.
 
-It needs Phigros++ 1.2.3 or newer, which takes the tab of its settings in an options table. On iOS it needs JIT, its hooks aren't written into the IPA.
+It needs Phigros++ 1.12.0 or newer, which groups settings under headers. On iOS it needs JIT, its hooks aren't written into the IPA.
