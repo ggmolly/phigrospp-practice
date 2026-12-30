@@ -149,6 +149,16 @@ local function written(e, k, x, y)
   return math.abs(y - at.y) < 30 * e.u and x > left - 16 * e.u and x < left + wide + 16 * e.u
 end
 
+-- a knob's time typed instead of dragged: it goes there once the keyboard closes
+local function typing(e, k)
+  e.typing = true
+  coroutine.wrap(function()
+    local t = phigrospp.ui.ask("Seconds", math.floor(k.timed() * 10 + 0.5) / 10)
+    e.typing = nil
+    if t and e == editor then k.set(math.max(0, math.min(1, t / run.length))) end
+  end)()
+end
+
 -- a touch starting on a knob drags it, the nearest one when two are close: one over the bar is taken from above it,
 -- one under it from below. a time tapped without moving is typed instead, in seconds: the system's number pad has
 -- no colon
@@ -160,7 +170,7 @@ local function touch(e, t)
     e.moved = e.moved or math.abs(x - e.x) > 12 * e.u
     if e.moved then return k.set(math.max(0, math.min(1, (x - k.bar.x) / k.bar.width))) end
     if over and e.tapped then
-      e.typed = { knob = k, keyboard = UE.TouchScreenKeyboard.Open(("%.1f"):format(k.timed()), 2, false, false, false) } -- NumbersAndPunctuation
+      typing(e, k)
     end
     return
   end
@@ -178,15 +188,6 @@ local function touch(e, t)
       nearest, e.finger, e.dragged, e.x, e.moved, e.tapped = tapped and 0 or away, t.m_FingerId, k, x, not tapped, tapped
     end
   end
-end
-
--- the keyboard closed: what was typed is where the knob goes, when it's a time
-local function typing(e)
-  local keyboard = e.typed.keyboard
-  if keyboard.status == 0 then return end -- Visible
-  local t = keyboard.status == 1 and tonumber(keyboard.text) -- Done
-  if t then e.typed.knob.set(math.max(0, math.min(1, t / run.length))) end
-  e.typed = nil
 end
 
 -- the switch, by a song screen's Mirror one
@@ -283,9 +284,7 @@ on("update", function()
     end
     return
   end
-  if editor.typed then
-    typing(editor)
-  else
+  if not editor.typing then
     for i = 0, Input.touchCount - 1 do touch(editor, Input.GetTouch(i)) end
   end
   -- the pause menu blurs the chart, which shows while an end of the section is dragged
