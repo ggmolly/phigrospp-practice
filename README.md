@@ -36,10 +36,14 @@ While a replay is watched, its player has one more button, a target. It starts t
 
 The timeline shows the replay's goods in blue and its bads and misses in red, so the section's ends can be moved with them in sight.
 
+## From the result screen
+
+The result screen of a play that wasn't perfect has a Practise button right of its retry one. It starts the song again as a practice of the 10 seconds that cost the most accuracy, with the play's mistakes on the timeline.
+
 ## How it works
 
 The game makes every note when a level starts and destroys each one once it's judged. To start a section, the mod asks Phigros++ to put the song at its start (`phigrospp.jump`), which destroys the notes left, has the game make the ones up to the section's end again and moves the music, then it sets the score back to zero. The game's time comes from a clock that ignores the music's pitch, so at other speeds the mod gives it where the music really is.
 
 The level is told it can't end and that it doesn't count (`phigrospp.counts`), so it isn't recorded and the game never reaches the result screen, where it saves a play. Challenge mode and replays play as usual.
 
-It needs Phigros++ 1.12.0 or newer, which groups settings under headers. On iOS it needs JIT, its hooks aren't written into the IPA.
+It needs Phigros++ 1.14.0 or newer. On iOS it needs JIT, its hooks aren't written into the IPA.

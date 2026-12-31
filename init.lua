@@ -1,6 +1,6 @@
 -- practice: a switch next to a song screen's Mirror one. on, a level never ends and nothing of it is kept: it opens
 -- paused on a timeline to pick a section, where to play it from, a speed and whether it loops, and resuming plays the
--- section from there. a button in the replay player practises the mistakes nearest to where the replay is
+-- section from there. a button in the replay player and one on the result screen practise its mistakes
 
 local UE = CS.UnityEngine
 local Input, Screen = UE.Input, UE.Screen
@@ -21,6 +21,7 @@ local lead = setting("Lead-in", 0.0, { 0, 3, step = 0.5, unit = " s", tab = TAB,
 local PREVIEW = 4 -- seconds of chart shown from a dragged end
 local SHORTEST = 1 -- seconds a section lasts at least
 local GAP, PAD = 2, 2 -- seconds: a replay's mistakes closer than GAP make one section, with PAD around them
+local WORST = 10 -- seconds a play's worst section lasts at most, as on the result screen's Stats page
 local PLAYHEAD = { 1, 0.82, 0.3, 1 }
 -- lucide's repeat and target
 local REPEAT = [[<path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" />
@@ -36,6 +37,7 @@ local GOOD, WRONG = { 0.63, 0.88, 1, 1 }, { 1, 0.36, 0.36, 1 } -- a replay's goo
 local sections = {} -- the section picked for each chart since the game started, by song id and difficulty
 local mistakes = {} -- the marks of the replay each chart was last practised from, shown on its timeline
 local once -- practising from a replay until back on the song list, whatever the switch says
+local wanted -- once, for the song list the result screen's button goes through
 local run, key -- the practice level (its components, chart, section and clock) and its chart's key in sections
 local editor -- its timeline, rebuilt with each level
 local deltas, slot = {}, 0 -- the last 10 frame times, for challenge timing
@@ -192,7 +194,7 @@ end
 
 -- the switch, by a song screen's Mirror one
 on("songs", function()
-  once = nil
+  once, wanted = wanted, nil
   phigrospp.ui.switch("Practice", enabled, function() enabled(not enabled()) end)
 end)
 
@@ -214,6 +216,30 @@ phigrospp.replay.button(TARGET, function()
   local k = chart.id .. "." .. chart.difficulty
   sections[k], mistakes[k], once = nearest(marks, state.frames[math.max(state.cursor, 1)].t), marks, true
   phigrospp.replay.takeover()
+end)
+
+-- the seconds of a play that lost the most accuracy, a good losing 0.35 of a note
+local function worst(marks)
+  local best, section = 0, nil
+  for i, from in ipairs(marks) do
+    local lost, last = 0, from
+    for j = i, #marks do
+      if marks[j].t >= from.t + WORST then break end
+      lost, last = lost + (marks[j].judgement == "good" and 7 or 20), marks[j]
+    end
+    if lost > best then best, section = lost, { a = from.t - PAD, b = last.t + PAD } end
+  end
+  return section
+end
+
+on("scene", function(name)
+  local marks = phigrospp.replay.marks()
+  if name ~= "LevelOver" or #marks == 0 then return end
+  kit.againButton("Practise", function(chart)
+    local k = chart.id .. "." .. chart.difficulty
+    sections[k], mistakes[k], wanted = worst(marks), marks, true
+    phigrospp.play(chart.id, chart.difficulty)
+  end)
 end)
 
 on("song", function(chart)
