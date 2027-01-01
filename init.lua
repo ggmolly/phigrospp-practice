@@ -235,7 +235,7 @@ end
 on("scene", function(name)
   local marks = phigrospp.replay.marks()
   if name ~= "LevelOver" or #marks == 0 then return end
-  kit.againButton("Practise", function(chart)
+  kit.againButton("Practice", function(chart)
     local k = chart.id .. "." .. chart.difficulty
     sections[k], mistakes[k], wanted = worst(marks), marks, true
     phigrospp.play(chart.id, chart.difficulty)

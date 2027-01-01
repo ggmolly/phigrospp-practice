@@ -38,7 +38,7 @@ The timeline shows the replay's goods in blue and its bads and misses in red, so
 
 ## From the result screen
 
-The result screen of a play that wasn't perfect has a Practise button right of its retry one. It starts the song again as a practice of the 10 seconds that cost the most accuracy, with the play's mistakes on the timeline.
+The result screen of a play that wasn't perfect has a Practice button right of its retry one. It starts the song again as a practice of the 10 seconds that cost the most accuracy, with the play's mistakes on the timeline.
 
 ## How it works
 
