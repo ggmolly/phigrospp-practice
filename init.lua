@@ -1,6 +1,6 @@
 -- practice: a switch next to a song screen's Mirror one. on, a level never ends and nothing of it is kept: it opens
 -- paused on a timeline to pick a section, where to play it from, a speed and whether it loops, and resuming plays the
--- section from there. a button in the replay player and one on the result screen practise its mistakes
+-- section from there. a button in the replay player and one on the result screen practice its mistakes
 
 local UE = CS.UnityEngine
 local Input, Screen = UE.Input, UE.Screen
@@ -35,8 +35,8 @@ local CHALLENGE = { 0.04, 0.09, 0.14 } -- challenge mode's perfect, good and bad
 local GOOD, WRONG = { 0.63, 0.88, 1, 1 }, { 1, 0.36, 0.36, 1 } -- a replay's goods, its bads and misses
 
 local sections = {} -- the section picked for each chart since the game started, by song id and difficulty
-local mistakes = {} -- the marks of the replay each chart was last practised from, shown on its timeline
-local once -- practising from a replay until back on the song list, whatever the switch says
+local mistakes = {} -- the marks of the replay each chart was last practiced from, shown on its timeline
+local once -- practicing from a replay until back on the song list, whatever the switch says
 local wanted -- once, for the song list the result screen's button goes through
 local run, key -- the practice level (its components, chart, section and clock) and its chart's key in sections
 local editor -- its timeline, rebuilt with each level
@@ -144,7 +144,7 @@ local function draw(e)
   for _, s in ipairs(e.switches) do s.image.color = { 1, 1, 1, s.value() and 1 or 0.3 } end
 end
 
--- whether a point is on a knob's text, which starts, is centred or ends at the knob as its TextAnchor says
+-- whether a point is on a knob's text, which starts, is centered or ends at the knob as its TextAnchor says
 local function written(e, k, x, y)
   local at, wide = k.label.transform.anchoredPosition, k.label.preferredWidth
   local left = at.x - wide * (k.anchor - 3) / 2
