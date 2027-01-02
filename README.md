@@ -44,6 +44,6 @@ The result screen of a play that wasn't perfect has a Practice button right of i
 
 The game makes every note when a level starts and destroys each one once it's judged. To start a section, the mod asks Phigros++ to put the song at its start (`phigrospp.jump`), which destroys the notes left, has the game make the ones up to the section's end again and moves the music, then it sets the score back to zero. The game's time comes from a clock that ignores the music's pitch, so at other speeds the mod gives it where the music really is.
 
-The level is told it can't end and that it doesn't count (`phigrospp.counts`), so it isn't recorded and the game never reaches the result screen, where it saves a play. Challenge mode and replays play as usual.
+The level is told it can't end and that it doesn't count (`phigrospp.counts`), so it isn't recorded and the game never reaches the result screen, where it saves a play. Challenge mode, replays and the songs of a room, its 1v1s and tournament matches included, play as usual.
 
 It needs Phigros++ 1.14.0 or newer. On iOS it needs JIT, its hooks aren't written into the IPA.

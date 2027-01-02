@@ -288,7 +288,8 @@ on("update", function()
   if not run.length then
     -- the level opens paused on its timeline, once the game knows how long the music is
     if progress._audioLength <= 0 then return end
-    if progress._inChallengeMode then
+    -- a room's play goes on without pausing, the others wait on it
+    if progress._inChallengeMode or not phigrospp.pausing() then
       run = nil
       return
     end
